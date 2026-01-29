@@ -1,0 +1,149 @@
+import React, { useState } from "react";
+import { Card, CardContent } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { ShoppingCart } from "lucide-react";
+
+export default function ShopWeb() {
+  const [sellerLoggedIn, setSellerLoggedIn] = useState(false);
+  const [adminLoggedIn, setAdminLoggedIn] = useState(false);
+  const [cart, setCart] = useState([]);
+
+  const [sellers, setSellers] = useState([
+    { id: 1, name: "Seller One", wallet: 0, accountNumber: "9155376160" },
+    { id: 2, name: "Seller Two", wallet: 0, accountNumber: "9155376160" },
+  ]);
+
+  const [products, setProducts] = useState([
+    { id: 1, name: "Smart Watch", price: 49, ad: "Best Seller", sellerId: 1 },
+    { id: 2, name: "Wireless Headset", price: 29, ad: "Hot Deal", sellerId: 2 },
+    { id: 3, name: "Fashion Sneakers", price: 59, ad: "New Arrival", sellerId: 1 },
+  ]);
+
+  const ads = [
+    { id: 1, title: "Featured Store", description: "Boost your visibility today" },
+    { id: 2, title: "Top Deal Banner", description: "Reach more buyers fast" },
+  ];
+
+  const PLATFORM_COMMISSION = 0.05;
+
+  const handleBuy = (product) => {
+    setCart([...cart, product]);
+    alert(`Added ${product.name} to cart. Proceed to checkout to pay.`);
+  };
+
+  const handleCheckout = () => {
+    let updatedSellers = [...sellers];
+    let paymentInstructions = "Please pay sellers using the account numbers below:\n";
+    cart.forEach((product) => {
+      const sellerIndex = updatedSellers.findIndex(s => s.id === product.sellerId);
+      if (sellerIndex !== -1) {
+        const sellerEarn = product.price * (1 - PLATFORM_COMMISSION);
+        updatedSellers[sellerIndex].wallet += sellerEarn;
+        paymentInstructions += `${updatedSellers[sellerIndex].name}: ₦${sellerEarn.toFixed(2)} -> Account: ${updatedSellers[sellerIndex].accountNumber}\n`;
+      }
+    });
+    setSellers(updatedSellers);
+    alert(`Checkout complete!\n\n${paymentInstructions}`);
+    setCart([]);
+  };
+
+  return (
+    <div className="min-h-screen bg-gray-50 p-6">
+      <header className="flex justify-between items-center mb-8">
+        <h1 className="text-2xl font-bold">MyOnlineShop</h1>
+        <div className="flex gap-3">
+          {!sellerLoggedIn ? (
+            <Button variant="outline" onClick={() => setSellerLoggedIn(true)}>Seller Login</Button>
+          ) : (
+            <Button variant="outline" onClick={() => setSellerLoggedIn(false)}>Logout</Button>
+          )}
+          {!adminLoggedIn ? (
+            <Button variant="outline" onClick={() => setAdminLoggedIn(true)}>Admin Login</Button>
+          ) : (
+            <Button variant="outline" onClick={() => setAdminLoggedIn(false)}>Admin Logout</Button>
+          )}
+          {cart.length > 0 && (
+            <Button variant="secondary" onClick={handleCheckout}>Checkout ({cart.length})</Button>
+          )}
+        </div>
+      </header>
+
+      {sellerLoggedIn && (
+        <section className="mb-10 bg-white p-6 rounded-2xl shadow-sm">
+          <h2 className="text-xl font-semibold mb-4">Seller Dashboard</h2>
+          <form className="mb-6 grid grid-cols-1 md:grid-cols-2 gap-4">
+            <input className="border p-2 rounded" placeholder="Product Name" />
+            <input className="border p-2 rounded" placeholder="Price" />
+            <input className="border p-2 rounded" placeholder="Category" />
+            <input className="border p-2 rounded" placeholder="Stock Quantity" />
+            <input type="file" className="border p-2 rounded md:col-span-2" />
+            <label className="flex items-center gap-2 md:col-span-2">
+              <input type="checkbox" /> Feature as Sponsored Ad
+            </label>
+            <Button className="md:col-span-2">Upload Product</Button>
+          </form>
+          <div>
+            <h3 className="font-semibold mb-2">Wallet Balance:</h3>
+            {sellers.map(seller => (
+              <p key={seller.id}>{seller.name}: ₦{seller.wallet.toFixed(2)}</p>
+            ))}
+          </div>
+        </section>
+      )}
+
+      {adminLoggedIn && (
+        <section className="mb-10 bg-white p-6 rounded-2xl shadow-sm">
+          <h2 className="text-xl font-semibold mb-4">Admin Dashboard</h2>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <Card>
+              <CardContent className="p-4">
+                <h3 className="font-semibold">Approve Sellers</h3>
+                <p className="text-sm text-gray-600">View pending seller applications and approve them</p>
+              </CardContent>
+            </Card>
+            <Card>
+              <CardContent className="p-4">
+                <h3 className="font-semibold">Manage Ads</h3>
+                <p className="text-sm text-gray-600">Control sponsored ads, durations, and featured products</p>
+              </CardContent>
+            </Card>
+            <Card>
+              <CardContent className="p-4">
+                <h3 className="font-semibold">Platform Analytics</h3>
+                <p className="text-sm text-gray-600">View sales, revenue, and platform metrics</p>
+              </CardContent>
+            </Card>
+          </div>
+        </section>
+      )}
+
+      <section className="grid grid-cols-1 md:grid-cols-3 gap-6">
+        {products.map((product) => (
+          <Card key={product.id} className="rounded-2xl shadow-md">
+            <CardContent className="p-4">
+              <span className="text-sm text-blue-600 font-medium">{product.ad}</span>
+              <h2 className="text-lg font-semibold mt-2">{product.name}</h2>
+              <p className="text-gray-600 mb-4">₦{product.price}</p>
+              <Button className="w-full" onClick={() => handleBuy(product)}>Buy Now</Button>
+            </CardContent>
+          </Card>
+        ))}
+      </section>
+
+      <section className="mt-12 bg-white p-6 rounded-2xl shadow-sm">
+        <h2 className="text-xl font-semibold mb-4">Sponsored Ads</h2>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+          {ads.map((ad) => (
+            <Card key={ad.id} className="rounded-2xl shadow-sm">
+              <CardContent className="p-4">
+                <h3 className="font-semibold">{ad.title}</h3>
+                <p className="text-gray-600 text-sm mb-3">{ad.description}</p>
+                <Button size="sm">Promote</Button>
+              </CardContent>
+            </Card>
+          ))}
+        </div>
+      </section>
+    </div>
+  );
+}
